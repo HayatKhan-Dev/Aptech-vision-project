@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>QueueX - Smart Queue Management</title>
+
+  <!-- Google Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <style>
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family:Arial, Helvetica, sans-serif;
+    }
+
+    :root{
+      --bg:#0f172a;
+      --card:#111827;
+      --primary:#7c3aed;
+      --secondary:#06b6d4;
+      --text:#ffffff;
+      --sub:#94a3b8;
+      --success:#22c55e;
+    }
+
+    body.light{
+      --bg:#f1f5f9;
+      --card:#ffffff;
+      --text:#0f172a;
+      --sub:#475569;
+    }
+
+    body{
+      background:linear-gradient(135deg,#0f172a,#111827,#1e293b);
+      color:var(--text);
+      min-height:100vh;
+      transition:0.3s;
+    }
+
+    body.light{
+      background:linear-gradient(135deg,#e2e8f0,#ffffff,#dbeafe);
+    }
+
+    .container{
+      width:90%;
+      max-width:1300px;
+      margin:auto;
+      padding:30px 0;
+    }
+
+    /* NAVBAR */
+
+    nav{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:40px;
+    }
+
+    .logo{
+      font-size:32px;
+      font-weight:bold;
+      background:linear-gradient(90deg,var(--primary),var(--secondary));
+      -webkit-background-clip:text;
+      -webkit-text-fill-color:transparent;
+    }
+
+    .toggle-btn{
+      background:var(--card);
+      border:none;
+      padding:12px 20px;
+      border-radius:12px;
+      color:var(--text);
+      cursor:pointer;
+      box-shadow:0 5px 20px rgba(0,0,0,0.2);
+    }
+
+    /* HERO */
+
+    .hero{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(350px,1fr));
+      gap:25px;
+      margin-bottom:30px;
+    }
+
+    .card{
+      background:rgba(255,255,255,0.08);
+      border:1px solid rgba(255,255,255,0.1);
+      backdrop-filter:blur(15px);
+      padding:25px;
+      border-radius:24px;
+      box-shadow:0 10px 30px rgba(0,0,0,0.2);
+    }
+
+    body.light .card{
+      background:rgba(255,255,255,0.8);
+    }
+
+    .hero h1{
+      font-size:48px;
+      margin-bottom:15px;
+    }
+
+    .hero p{
+      color:var(--sub);
+      line-height:1.7;
+      margin-bottom:20px;
+    }
+
+    .stats{
+      display:flex;
+      gap:15px;
+      flex-wrap:wrap;
+    }
+
+    .stat{
+      flex:1;
+      min-width:120px;
+      background:rgba(255,255,255,0.05);
+      padding:18px;
+      border-radius:18px;
+      text-align:center;
+    }
+
+    .stat h2{
+      font-size:28px;
+      margin-bottom:5px;
+    }
+
+    /* TOKEN CARD */
+
+    .token-card{
+      text-align:center;
+      position:relative;
+      overflow:hidden;
+    }
+
+    .token-card::before{
+      content:'';
+      position:absolute;
+      width:200px;
+      height:200px;
+      background:linear-gradient(var(--primary),transparent);
+      border-radius:50%;
+      top:-100px;
+      right:-80px;
+      opacity:0.3;
+    }
+
+    .token{
+      font-size:72px;
+      font-weight:bold;
+      margin:20px 0;
+      color:var(--secondary);
+    }
+
+    .qr{
+      width:100px;
+      height:100px;
+      margin:20px auto;
+      background:
+      linear-gradient(90deg,#000 50%,transparent 50%),
+      linear-gradient(#000 50%,transparent 50%);
+      background-size:20px 20px;
+      background-color:#fff;
+      border-radius:10px;
+    }
+
+    /* GRID */
+
+    .grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(300px,1fr));
+      gap:25px;
+      margin-top:30px;
+    }
+
+    /* BUTTONS */
+
+    .service-btn{
+      width:100%;
+      padding:15px;
+      margin-top:15px;
+      border:none;
+      border-radius:14px;
+      background:linear-gradient(90deg,var(--primary),var(--secondary));
+      color:white;
+      font-size:16px;
+      font-weight:bold;
+      cursor:pointer;
+      transition:0.3s;
+    }
+
+    .service-btn:hover{
+      transform:translateY(-3px);
+    }
+
+    /* CROWD LEVEL */
+
+    .progress-box{
+      margin-top:20px;
+    }
+
+    .progress{
+      width:100%;
+      height:12px;
+      background:#1e293b;
+      border-radius:20px;
+      overflow:hidden;
+      margin-top:10px;
+    }
+
+    .progress span{
+      display:block;
+      height:100%;
+      background:linear-gradient(90deg,var(--success),var(--secondary));
+    }
+
+    /* QUEUE LIST */
+
+    .queue-item{
+      background:rgba(255,255,255,0.05);
+      padding:15px;
+      border-radius:14px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-top:15px;
+    }
+
+    .badge{
+      padding:7px 14px;
+      border-radius:30px;
+      font-size:14px;
+      font-weight:bold;
+    }
+
+    .active{
+      background:rgba(34,197,94,0.2);
+      color:#4ade80;
+    }
+
+    .waiting{
+      background:rgba(234,179,8,0.2);
+      color:#facc15;
+    }
+
+    /* NOTIFICATION */
+
+    .notification{
+      position:fixed;
+      right:20px;
+      bottom:20px;
+      background:linear-gradient(90deg,var(--primary),var(--secondary));
+      color:white;
+      padding:16px 22px;
+      border-radius:14px;
+      transform:translateY(120px);
+      transition:0.4s;
+    }
+
+    .notification.show{
+      transform:translateY(0);
+    }
+
+    footer{
+      text-align:center;
+      margin-top:50px;
+      color:var(--sub);
+    }
+
+    html{
+  scroll-behavior:smooth;
+}
+
+/* SMOOTH ANIMATIONS */
+
+.card{
+  transition:0.35s ease;
+}
+
+.card:hover{
+  transform:translateY(-6px);
+  box-shadow:0 20px 40px rgba(0,0,0,0.3);
+}
+
+/* TOKEN ANIMATION */
+
+.token{
+  transition:0.4s ease;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse{
+  0%{transform:scale(1);}
+  50%{transform:scale(1.04);}
+  100%{transform:scale(1);}
+}
+
+/* BUTTON EFFECT */
+
+.service-btn{
+  position:relative;
+  overflow:hidden;
+}
+
+.service-btn::after{
+  content:'';
+  position:absolute;
+  width:0;
+  height:100%;
+  top:0;
+  left:0;
+  background:rgba(255,255,255,0.15);
+  transition:0.4s;
+}
+
+.service-btn:hover::after{
+  width:100%;
+}
+
+/* PROGRESS BAR */
+
+.progress span{
+  transition:width 1s ease;
+}
+
+/* QUEUE ITEM */
+
+.queue-item{
+  animation:fadeIn 0.4s ease;
+  transition:0.3s;
+}
+
+.queue-item:hover{
+  transform:scale(1.02);
+}
+
+@keyframes fadeIn{
+  from{
+    opacity:0;
+    transform:translateY(10px);
+  }
+  to{
+    opacity:1;
+    transform:translateY(0);
+  }
+}
+
+/* NOTIFICATION */
+
+.notification{
+  box-shadow:0 15px 40px rgba(0,0,0,0.3);
+}
+
+/* LIVE INDICATOR */
+
+.live{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin-top:15px;
+  color:#4ade80;
+  font-weight:bold;
+}
+
+.live-dot{
+  width:12px;
+  height:12px;
+  border-radius:50%;
+  background:#4ade80;
+  animation:blink 1s infinite;
+}
+
+@keyframes blink{
+  0%{opacity:1;}
+  50%{opacity:0.3;}
+  100%{opacity:1;}
+}
+
+    @media(max-width:768px){
+      .hero h1{
+        font-size:36px;
+      }
+
+      .token{
+        font-size:55px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+
+    <!-- NAVBAR -->
+
+    <nav>
+      <div class="logo">QueueX</div>
+
+      <button class="toggle-btn" id="themeBtn">
+        Toggle Theme
+      </button>
+    </nav>
+
+    <!-- HERO SECTION -->
+
+    <section class="hero">
+
+      <div class="card">
+        <h1>Smart Queue Management System</h1>
+
+        <p>
+          Eliminate long waiting lines in hospitals, banks,
+          salons and government offices using smart digital tokens.
+        </p>
+
+        <div class="stats">
+
+          <div class="stat">
+            <h2 id="people">124</h2>
+            <p>People Waiting</p>
+          </div>
+
+          <div class="stat">
+            <h2 id="avg">18m</h2>
+            <p>Average Wait</p>
+          </div>
+
+          <div class="stat">
+            <h2>94%</h2>
+            <p>Satisfaction</p>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- TOKEN CARD -->
+
+      <div class="card token-card">
+
+        <h2>Your Live Token</h2>
+
+        <div class="token" id="tokenText">
+          A-102
+        </div>
+
+        <p>
+          Estimated Time:
+          <strong id="waitTime">18 Minutes</strong>
+        </p>
+
+        <div class="qr"></div>
+
+      </div>
+
+    </section>
+
+    <!-- SECOND GRID -->
+
+    <section class="grid">
+
+      <!-- BOOK TOKEN -->
+
+      <div class="card">
+
+        <h2>Book Queue Token</h2>
+
+        <button class="service-btn" onclick="bookToken('Hospital')">
+          Hospital Queue
+        </button>
+
+        <button class="service-btn" onclick="bookToken('Bank')">
+          Bank Queue
+        </button>
+
+        <button class="service-btn" onclick="bookToken('Salon')">
+          Salon Queue
+        </button>
+
+        <button class="service-btn" onclick="bookToken('Government')">
+          Government Office
+        </button>
+
+      </div>
+
+      <!-- CROWD LEVEL -->
+
+      <div class="card">
+
+        <h2>Live Crowd Level</h2>
+
+        <div class="progress-box">
+          <p>Hospital</p>
+          <div class="progress">
+            <span style="width:78%"></span>
+          </div>
+        </div>
+
+        <div class="progress-box">
+          <p>Bank</p>
+          <div class="progress">
+            <span style="width:55%"></span>
+          </div>
+        </div>
+
+        <div class="progress-box">
+          <p>Salon</p>
+          <div class="progress">
+            <span style="width:34%"></span>
+          </div>
+        </div>
+
+        <div class="progress-box">
+          <p>Government Office</p>
+          <div class="progress">
+            <span style="width:88%"></span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- QUEUE STATUS -->
+
+      <div class="card">
+
+        <h2>Queue Status</h2>
+
+        <div id="queueList">
+
+          <div class="queue-item">
+            <div>
+              <strong>Token A-101</strong>
+              <p>Hospital</p>
+            </div>
+
+            <span class="badge active">
+              Serving
+            </span>
+          </div>
+
+          <div class="queue-item">
+            <div>
+              <strong>Token A-102</strong>
+              <p>Hospital</p>
+            </div>
+
+            <span class="badge waiting">
+              Waiting
+            </span>
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <footer>
+      QueueX © 2026 - Smart Queue System
+    </footer>
+
+  </div>
+
+  <!-- NOTIFICATION -->
+
+  <div class="notification" id="notification">
+    Token Generated Successfully
+  </div>
+
+  <!-- JAVASCRIPT -->
+
+  <script>
+
+const themeBtn = document.getElementById("themeBtn");
+
+themeBtn.addEventListener("click", () => {
+  document.body.classList.toggle("light");
+});
+
+/* =========================
+   DATA
+========================= */
+
+let queueData = [
+  {token:"H-101", service:"Hospital", status:"Serving"},
+  {token:"H-102", service:"Hospital", status:"Waiting"}
+];
+
+let tokenCounter = 103;
+
+/* =========================
+   RENDER QUEUE
+========================= */
+
+function renderQueue(){
+
+  const queueList =
+  document.getElementById("queueList");
+
+  queueList.innerHTML = "";
+
+  queueData.forEach(item => {
+
+    const div = document.createElement("div");
+
+    div.classList.add("queue-item");
+
+    div.innerHTML = `
+      <div>
+        <strong>Token ${item.token}</strong>
+        <p>${item.service}</p>
+      </div>
+
+      <span class="badge ${
+        item.status === "Serving"
+        ? "active"
+        : "waiting"
+      }">
+        ${item.status}
+      </span>
+    `;
+
+    queueList.appendChild(div);
+
+  });
+
+  updateStats();
+}
+
+/* =========================
+   BOOK TOKEN
+========================= */
+
+function bookToken(service){
+
+  let prefix = service.charAt(0);
+
+  let token = prefix + "-" + tokenCounter++;
+
+  let wait =
+  Math.floor(queueData.length * 2 + 5);
+
+  document.getElementById("tokenText")
+  .innerText = token;
+
+  document.getElementById("waitTime")
+  .innerText = wait + " Minutes";
+
+  queueData.push({
+    token,
+    service,
+    status:"Waiting"
+  });
+
+  renderQueue();
+
+  showNotification(
+    service + " Token Booked"
+  );
+}
+
+/* =========================
+   STATS
+========================= */
+
+function updateStats(){
+
+  let waiting =
+  queueData.filter(
+    q => q.status === "Waiting"
+  ).length;
+
+  document.getElementById("people")
+  .innerText = waiting + 80;
+
+  document.getElementById("avg")
+  .innerText =
+  (waiting * 2) + "m";
+}
+
+/* =========================
+   LIVE QUEUE SIMULATION
+========================= */
+
+setInterval(() => {
+
+  let serving =
+  queueData.findIndex(
+    q => q.status === "Serving"
+  );
+
+  if(serving !== -1){
+    queueData.splice(serving,1);
+  }
+
+  let next =
+  queueData.find(
+    q => q.status === "Waiting"
+  );
+
+  if(next){
+    next.status = "Serving";
+  }
+
+  renderQueue();
+
+},6000);
+
+/* =========================
+   PROGRESS BAR LIVE UPDATE
+========================= */
+
+setInterval(() => {
+
+  document.querySelectorAll(
+    ".progress span"
+  ).forEach(bar => {
+
+    let random =
+    Math.floor(Math.random()*70)+20;
+
+    bar.style.width = random + "%";
+  });
+
+},3000);
+
+/* =========================
+   NOTIFICATION
+========================= */
+
+function showNotification(text){
+
+  let notification =
+  document.getElementById("notification");
+
+  notification.innerText = text;
+
+  notification.classList.add("show");
+
+  setTimeout(() => {
+    notification.classList.remove("show");
+  },3000);
+}
+
+/* =========================
+   INITIAL LOAD
+========================= */
+
+renderQueue();
+
+</script>
+
+</body>
+</html>
